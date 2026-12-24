@@ -25,7 +25,7 @@ The saved model needs the scikit-learn version listed in `requirements.txt` (Pyt
 
 ## Files
 - `house_price_prediction.ipynb`: cleaning, exploration, training, evaluation and saving the model
-- `app.py`: prediction interface
+- `app.py`: prediction interface with a likely price range and neighborhood comparison
 - `house_price_model.joblib`: trained model
 
 ## Data and limitations
