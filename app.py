@@ -37,7 +37,7 @@ def load_saved():
 
 st.set_page_config(page_title="House Price Estimator", layout="wide")
 st.markdown("""<style>
-.block-container {max-width: 1100px; padding-top: 2.5rem;}
+.block-container {max-width: 1100px; padding-top: 4.5rem;}
 .header {border-bottom: 1px solid #dbe1ea; padding-bottom: 1rem; margin-bottom: 1rem;}
 .header h1 {padding: 0; font-size: 1.9rem;}
 .header p {margin: .25rem 0 0; color: #5b6778;}
@@ -91,6 +91,21 @@ with estimate_tab:
                   border=True)
         st.metric("Neighborhood median", f"${median / 1000:,.0f}k", border=True)
         st.caption("The likely range held for about 80% of the test houses.")
+        report = {"Neighborhood": NAMES.get(values["Neighborhood"], values["Neighborhood"]),
+                  **{LABELS[k]: v for k, v in values.items() if k in LABELS},
+                  "Estimated price (USD)": round(price)}
+        st.download_button("Download estimate (CSV)",
+                           pd.DataFrame([report]).to_csv(index=False),
+                           "house_estimate.csv", "text/csv", width="stretch")
+
+    st.markdown("**How living area changes the estimate**")
+    low_area, _, high_area = ranges["Gr Liv Area"]
+    areas = list(range(max(low_area, 500), min(high_area, 3500) + 1, 100))
+    what_if = pd.DataFrame([{**values, "Gr Liv Area": area} for area in areas])
+    curve = pd.DataFrame({"Living area (sq ft)": areas,
+                          "Estimated price ($)": saved["model"].predict(what_if)})
+    st.line_chart(curve, x="Living area (sq ft)", y="Estimated price ($)", height=280)
+    st.caption("All other property details stay as entered above.")
 
 with model_tab:
     st.write("Linear Regression on the log of the price, checked on houses not used for training.")
